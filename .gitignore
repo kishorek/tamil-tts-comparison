@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local caches, downloaded models and llama.cpp binaries
+.cache/
+*.part
+
+# OS / editor
+.DS_Store
+
+# Local user archive
+/audio.zip

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "greeting",
+    "title": "Greeting",
+    "tamil": "வணக்கம்! இன்று நாம் தமிழ் குரல் தொழில்நுட்பத்தை ஒப்பிட்டுப் பார்க்கிறோம்.",
+    "english": "Hello! Today we compare Tamil voice technology.",
+    "focus": "Plain Tamil, natural greeting"
+  },
+  {
+    "id": "news",
+    "title": "News with numbers",
+    "tamil": "சென்னையில் நாளை காலை 9:30 மணிக்கு புதிய தொடருந்து சேவை தொடங்குகிறது.",
+    "english": "A new train service starts in Chennai tomorrow at 9:30 AM.",
+    "focus": "Formal sentence with a numeric time"
+  },
+  {
+    "id": "classroom",
+    "title": "Code-mixed classroom",
+    "tamil": "இன்று science வகுப்பில் photosynthesis பற்றி படிப்போம்.",
+    "english": "Today in science class we will learn about photosynthesis.",
+    "focus": "Tamil-English code-switching with technical terms"
+  }
+]

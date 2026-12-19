@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tamil TTS Comparison</title>
+  <meta name="description" content="Listen to the same three Tamil prompts across five TTS engines.">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f0e5;
+  --surface: #fffdf8;
+  --surface-2: #efe7d8;
+  --ink: #1e1915;
+  --muted: #5d5147;
+  --line: #d8cbb9;
+  --accent: #9b3a29;
+  --accent-ink: #6f2418;
+  --teal: #225e59;
+  --focus: #0b57d0;
+  --radius: 10px;
+  --max: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15120f;
+    --surface: #1e1a16;
+    --surface-2: #2a241e;
+    --ink: #f4ede2;
+    --muted: #c0b3a2;
+    --line: #3d342b;
+    --accent: #e58a73;
+    --accent-ink: #ffb7a5;
+    --teal: #7fc7bd;
+    --focus: #8ab4ff;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-ink); text-underline-offset: 0.16em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, audio:focus-visible, button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute; left: -999px; top: 0; z-index: 10;
+  background: var(--surface); color: var(--ink); padding: 0.6rem 1rem;
+}
+.skip-link:focus { left: 1rem; top: 1rem; }
+.wrap { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+.site-header {
+  border-bottom: 1px solid var(--line);
+  padding: clamp(2.2rem, 6vw, 4.5rem) 0 2rem;
+  background: var(--surface);
+}
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1, h2, h3, h4 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 600;
+}
+h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); max-width: 18ch; letter-spacing: -0.02em; }
+.lede { margin: 1rem 0 0; max-width: 62ch; font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--muted); }
+.facts {
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem;
+  margin: 1.7rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line);
+}
+.facts div { display: flex; align-items: baseline; gap: 0.4rem; }
+.facts dt { color: var(--muted); font-size: 0.85rem; }
+.facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+main { padding-block: 2.2rem 3rem; }
+section + section { margin-top: 2.6rem; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.85rem; }
+h3 { font-size: clamp(1.35rem, 2.6vw, 1.8rem); }
+h4 { font-size: 1.15rem; }
+.tamil {
+  font-family: "Noto Sans Tamil", "Latha", "Nirmala UI", "Tamil Sangam MN", system-ui, sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.7;
+  margin: 0.65rem 0 0.35rem;
+}
+.translation { margin: 0; color: var(--muted); }
+.prompt-jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1.5rem; padding: 0; }
+.prompt-jump a {
+  display: inline-flex; gap: 0.5rem; align-items: center;
+  text-decoration: none; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.42rem 0.9rem; background: var(--surface); font-weight: 600;
+}
+.prompt-jump a:hover { border-color: var(--accent); }
+.prompt-id { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
+.prompt-block { padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.prompt-block + .prompt-block { margin-top: 2.4rem; }
+.prompt-head { margin-bottom: 1.1rem; }
+.engine-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  align-items: start;
+}
+.engine-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.95rem 1rem 0.7rem;
+}
+.card-head { border-bottom: 1px solid var(--line); padding-bottom: 0.65rem; }
+.model-id {
+  margin: 0.25rem 0 0; color: var(--muted); font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.voice-list { list-style: none; margin: 0; padding: 0; }
+.voice-row { padding: 0.75rem 0; }
+.voice-row + .voice-row { border-top: 1px dashed var(--line); }
+.voice-meta { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+.voice-name { font-weight: 700; }
+.voice-gender { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.voice-duration { margin-left: auto; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+audio { width: 100%; height: 40px; display: block; }
+.download { display: inline-block; margin-top: 0.35rem; font-size: 0.82rem; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.7rem 0.85rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { background: var(--surface-2); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody th { font-family: inherit; font-weight: 700; }
+.status { display: block; font-weight: 400; font-size: 0.72rem; color: var(--teal); text-transform: uppercase; letter-spacing: 0.07em; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; overflow-wrap: anywhere; }
+.notes { margin: 0.9rem 0 0; padding-left: 1.2rem; color: var(--muted); }
+.notes li + li { margin-top: 0.35rem; }
+.method p { max-width: 70ch; }
+.empty { color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding: 1.3rem 0 2.2rem; color: var(--muted); font-size: 0.88rem; background: var(--surface); }
+footer p { margin: 0.35rem 0; max-width: 80ch; }
+@media (max-width: 560px) {
+  .wrap { width: min(100% - 1.2rem, var(--max)); }
+  .facts { gap: 0.5rem 1rem; }
+  .engine-card { padding: 0.85rem 0.8rem 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#listen">Skip to samples</a>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Tamil TTS listening lab</p>
+      <h1>Five Tamil voices, same three prompts.</h1>
+      <p class="lede">An open listening gallery for comparing Edge TTS, IndicF5,
+        svara-TTS v1, Indic Parler-TTS and a local Indic-Speak run on the same
+        Tamil sentences.</p>
+      <dl class="facts">
+        <div><dt>Engines</dt><dd>5</dd></div>
+        <div><dt>Voices</dt><dd>9</dd></div>
+        <div><dt>Clips</dt><dd>27</dd></div>
+        <div><dt>Audio</dt><dd>130.1 s</dd></div>
+        <div><dt>Format</dt><dd>24 kHz mono WAV</dd></div>
+      </dl>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="engines" aria-labelledby="engines-heading">
+      <h2 id="engines-heading">Engines at a glance</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Engine</th>
+              <th scope="col">Model</th>
+              <th scope="col">Provider</th>
+              <th scope="col">Fits a 16 GB M1 Pro?</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody><tr data-engine="edge"><th scope="row"><a href="https://github.com/rany2/edge-tts">Edge TTS</a><span class="status">yes</span></th><td><code>Microsoft Neural TTS (ta-IN voices)</code></td><td>Local edge-tts client (Microsoft online service)</td><td>Negligible (network client)</td><td>Microsoft Azure Speech service terms; unofficial client</td></tr><tr data-engine="indicf5"><th scope="row"><a href="https://huggingface.co/ai4bharat/IndicF5">IndicF5</a><span class="status">yes</span></th><td><code>ai4bharat/IndicF5</code></td><td>HF Space: ai4bharat/IndicF5</td><td>~1.4 GB weights (fits 16 GB M1 Pro)</td><td>MIT</td></tr><tr data-engine="svara"><th scope="row"><a href="https://huggingface.co/kenpath/svara-tts-v1">svara-TTS v1</a><span class="status">yes</span></th><td><code>kenpath/svara-tts-v1</code></td><td>HF Space: kenpath/svara-tts</td><td>Official weights 13.2 GB (needs 32 GB); 4-bit MLX/GGUF available</td><td>Apache-2.0</td></tr><tr data-engine="indic_parler"><th scope="row"><a href="https://huggingface.co/ai4bharat/indic-parler-tts">Indic Parler-TTS</a><span class="status">yes</span></th><td><code>ai4bharat/indic-parler-tts</code></td><td>HF Space: eurekaamit/indic-parler-tts (community demo)</td><td>~3.8 GB weights (fits 16 GB M1 Pro)</td><td>Apache-2.0</td></tr><tr data-engine="indic_speak"><th scope="row"><a href="https://huggingface.co/adidsh/indic-speak-int8-onnx">Indic-Speak</a><span class="status">yes</span></th><td><code>bodhan-ai/indic-speak (q5_k_m GGUF derivative)</code></td><td>Local llama.cpp + Vocos (adidsh/indic-speak-int8-onnx)</td><td>~3 GB total (fits 16 GB M1 Pro)</td><td>Indic Open Model License v1.0 (attribution required)</td></tr></tbody>
+        </table>
+      </div>
+      <ul class="notes"><li><strong>Edge TTS</strong> — Uses Microsoft&#x27;s online neural voices. Very fast and stable, but not an open-weight model; treat outputs as evaluation samples.</li><li><strong>IndicF5</strong> — Zero-shot voice cloning from a short reference clip. Uses the official Tamil female prompt TAM_F_HAPPY_00001.</li><li><strong>svara-TTS v1</strong> — Orpheus-style 3B model with emotion/style tags. Generated through the official demo Space.</li><li><strong>Indic Parler-TTS</strong> — Voice is controlled by an English text description. The official Space is paused, so a community Space serving the same checkpoint is used. Male voice uses cross-lingual speaker Karan because the model card lists only female Tamil speakers (Jaya, Kavitha).</li><li><strong>Indic-Speak</strong> — Official model is gated; local inference uses the community q5_k_m GGUF and fine-tuned Vocos decoder. Built with Indic-Speak from Bodhan AI / AI4Bharat.</li></ul>
+    </section>
+
+    <section id="listen" aria-labelledby="listen-heading">
+      <h2 id="listen-heading">Listen and compare</h2>
+      <nav class="prompt-jump" aria-label="Prompt sections">
+        <ul><li><a href="#prompt-greeting"><span class="prompt-id">greeting</span><span class="prompt-title">Greeting</span></a></li><li><a href="#prompt-news"><span class="prompt-id">news</span><span class="prompt-title">News with numbers</span></a></li><li><a href="#prompt-classroom"><span class="prompt-id">classroom</span><span class="prompt-title">Code-mixed classroom</span></a></li></ul>
+      </nav>
+      <article class="prompt-block" id="prompt-greeting" aria-labelledby="prompt-title-greeting"><header class="prompt-head"><p class="eyebrow">Prompt 01 · Plain Tamil, natural greeting</p><h3 id="prompt-title-greeting">Greeting</h3><p class="tamil" lang="ta">வணக்கம்! இன்று நாம் தமிழ் குரல் தொழில்நுட்பத்தை ஒப்பிட்டுப் பார்க்கிறோம்.</p><p class="translation">Hello! Today we compare Tamil voice technology.</p></header><div class="engine-grid"><section class="engine-card" aria-labelledby="title-edge-greeting"><header class="card-head"><h4 id="title-edge-greeting">Edge TTS</h4><p class="model-id">Microsoft Neural TTS (ta-IN voices)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Pallavi</span><span class="voice-gender">female</span><span class="voice-duration">5.52 s</span></div><audio controls preload="none" src="audio/edge/pallavi/greeting.wav" aria-label="Edge TTS Pallavi (female): Greeting"></audio><a class="download" href="audio/edge/pallavi/greeting.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Valluvar</span><span class="voice-gender">male</span><span class="voice-duration">5.33 s</span></div><audio controls preload="none" src="audio/edge/valluvar/greeting.wav" aria-label="Edge TTS Valluvar (male): Greeting"></audio><a class="download" href="audio/edge/valluvar/greeting.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indicf5-greeting"><header class="card-head"><h4 id="title-indicf5-greeting">IndicF5</h4><p class="model-id">ai4bharat/IndicF5</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">TAM_F (reference)</span><span class="voice-gender">female</span><span class="voice-duration">4.19 s</span></div><audio controls preload="none" src="audio/indicf5/tam-female/greeting.wav" aria-label="IndicF5 TAM_F (reference) (female): Greeting"></audio><a class="download" href="audio/indicf5/tam-female/greeting.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-svara-greeting"><header class="card-head"><h4 id="title-svara-greeting">svara-TTS v1</h4><p class="model-id">kenpath/svara-tts-v1</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Female</span><span class="voice-gender">female</span><span class="voice-duration">5.46 s</span></div><audio controls preload="none" src="audio/svara/female/greeting.wav" aria-label="svara-TTS v1 Svara Female (female): Greeting"></audio><a class="download" href="audio/svara/female/greeting.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Male</span><span class="voice-gender">male</span><span class="voice-duration">4.52 s</span></div><audio controls preload="none" src="audio/svara/male/greeting.wav" aria-label="svara-TTS v1 Svara Male (male): Greeting"></audio><a class="download" href="audio/svara/male/greeting.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_parler-greeting"><header class="card-head"><h4 id="title-indic_parler-greeting">Indic Parler-TTS</h4><p class="model-id">ai4bharat/indic-parler-tts</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Jaya</span><span class="voice-gender">female</span><span class="voice-duration">3.85 s</span></div><audio controls preload="none" src="audio/indic_parler/jaya/greeting.wav" aria-label="Indic Parler-TTS Jaya (female): Greeting"></audio><a class="download" href="audio/indic_parler/jaya/greeting.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Karan</span><span class="voice-gender">male</span><span class="voice-duration">4.43 s</span></div><audio controls preload="none" src="audio/indic_parler/karan/greeting.wav" aria-label="Indic Parler-TTS Karan (male): Greeting"></audio><a class="download" href="audio/indic_parler/karan/greeting.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_speak-greeting"><header class="card-head"><h4 id="title-indic_speak-greeting">Indic-Speak</h4><p class="model-id">bodhan-ai/indic-speak (q5_k_m GGUF derivative)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Anitha</span><span class="voice-gender">female</span><span class="voice-duration">5.38 s</span></div><audio controls preload="none" src="audio/indic_speak/anitha/greeting.wav" aria-label="Indic-Speak Anitha (female): Greeting"></audio><a class="download" href="audio/indic_speak/anitha/greeting.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Arun</span><span class="voice-gender">male</span><span class="voice-duration">5.38 s</span></div><audio controls preload="none" src="audio/indic_speak/arun/greeting.wav" aria-label="Indic-Speak Arun (male): Greeting"></audio><a class="download" href="audio/indic_speak/arun/greeting.wav" download>Download WAV</a></li></ul></section></div></article><article class="prompt-block" id="prompt-news" aria-labelledby="prompt-title-news"><header class="prompt-head"><p class="eyebrow">Prompt 02 · Formal sentence with a numeric time</p><h3 id="prompt-title-news">News with numbers</h3><p class="tamil" lang="ta">சென்னையில் நாளை காலை 9:30 மணிக்கு புதிய தொடருந்து சேவை தொடங்குகிறது.</p><p class="translation">A new train service starts in Chennai tomorrow at 9:30 AM.</p></header><div class="engine-grid"><section class="engine-card" aria-labelledby="title-edge-news"><header class="card-head"><h4 id="title-edge-news">Edge TTS</h4><p class="model-id">Microsoft Neural TTS (ta-IN voices)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Pallavi</span><span class="voice-gender">female</span><span class="voice-duration">6.02 s</span></div><audio controls preload="none" src="audio/edge/pallavi/news.wav" aria-label="Edge TTS Pallavi (female): News with numbers"></audio><a class="download" href="audio/edge/pallavi/news.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Valluvar</span><span class="voice-gender">male</span><span class="voice-duration">5.98 s</span></div><audio controls preload="none" src="audio/edge/valluvar/news.wav" aria-label="Edge TTS Valluvar (male): News with numbers"></audio><a class="download" href="audio/edge/valluvar/news.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indicf5-news"><header class="card-head"><h4 id="title-indicf5-news">IndicF5</h4><p class="model-id">ai4bharat/IndicF5</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">TAM_F (reference)</span><span class="voice-gender">female</span><span class="voice-duration">3.71 s</span></div><audio controls preload="none" src="audio/indicf5/tam-female/news.wav" aria-label="IndicF5 TAM_F (reference) (female): News with numbers"></audio><a class="download" href="audio/indicf5/tam-female/news.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-svara-news"><header class="card-head"><h4 id="title-svara-news">svara-TTS v1</h4><p class="model-id">kenpath/svara-tts-v1</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Female</span><span class="voice-gender">female</span><span class="voice-duration">6.83 s</span></div><audio controls preload="none" src="audio/svara/female/news.wav" aria-label="svara-TTS v1 Svara Female (female): News with numbers"></audio><a class="download" href="audio/svara/female/news.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Male</span><span class="voice-gender">male</span><span class="voice-duration">7.34 s</span></div><audio controls preload="none" src="audio/svara/male/news.wav" aria-label="svara-TTS v1 Svara Male (male): News with numbers"></audio><a class="download" href="audio/svara/male/news.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_parler-news"><header class="card-head"><h4 id="title-indic_parler-news">Indic Parler-TTS</h4><p class="model-id">ai4bharat/indic-parler-tts</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Jaya</span><span class="voice-gender">female</span><span class="voice-duration">5.25 s</span></div><audio controls preload="none" src="audio/indic_parler/jaya/news.wav" aria-label="Indic Parler-TTS Jaya (female): News with numbers"></audio><a class="download" href="audio/indic_parler/jaya/news.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Karan</span><span class="voice-gender">male</span><span class="voice-duration">5.49 s</span></div><audio controls preload="none" src="audio/indic_parler/karan/news.wav" aria-label="Indic Parler-TTS Karan (male): News with numbers"></audio><a class="download" href="audio/indic_parler/karan/news.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_speak-news"><header class="card-head"><h4 id="title-indic_speak-news">Indic-Speak</h4><p class="model-id">bodhan-ai/indic-speak (q5_k_m GGUF derivative)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Anitha</span><span class="voice-gender">female</span><span class="voice-duration">6.06 s</span></div><audio controls preload="none" src="audio/indic_speak/anitha/news.wav" aria-label="Indic-Speak Anitha (female): News with numbers"></audio><a class="download" href="audio/indic_speak/anitha/news.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Arun</span><span class="voice-gender">male</span><span class="voice-duration">4.78 s</span></div><audio controls preload="none" src="audio/indic_speak/arun/news.wav" aria-label="Indic-Speak Arun (male): News with numbers"></audio><a class="download" href="audio/indic_speak/arun/news.wav" download>Download WAV</a></li></ul></section></div></article><article class="prompt-block" id="prompt-classroom" aria-labelledby="prompt-title-classroom"><header class="prompt-head"><p class="eyebrow">Prompt 03 · Tamil-English code-switching with technical terms</p><h3 id="prompt-title-classroom">Code-mixed classroom</h3><p class="tamil" lang="ta">இன்று science வகுப்பில் photosynthesis பற்றி படிப்போம்.</p><p class="translation">Today in science class we will learn about photosynthesis.</p></header><div class="engine-grid"><section class="engine-card" aria-labelledby="title-edge-classroom"><header class="card-head"><h4 id="title-edge-classroom">Edge TTS</h4><p class="model-id">Microsoft Neural TTS (ta-IN voices)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Pallavi</span><span class="voice-gender">female</span><span class="voice-duration">3.77 s</span></div><audio controls preload="none" src="audio/edge/pallavi/classroom.wav" aria-label="Edge TTS Pallavi (female): Code-mixed classroom"></audio><a class="download" href="audio/edge/pallavi/classroom.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Valluvar</span><span class="voice-gender">male</span><span class="voice-duration">3.62 s</span></div><audio controls preload="none" src="audio/edge/valluvar/classroom.wav" aria-label="Edge TTS Valluvar (male): Code-mixed classroom"></audio><a class="download" href="audio/edge/valluvar/classroom.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indicf5-classroom"><header class="card-head"><h4 id="title-indicf5-classroom">IndicF5</h4><p class="model-id">ai4bharat/IndicF5</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">TAM_F (reference)</span><span class="voice-gender">female</span><span class="voice-duration">2.30 s</span></div><audio controls preload="none" src="audio/indicf5/tam-female/classroom.wav" aria-label="IndicF5 TAM_F (reference) (female): Code-mixed classroom"></audio><a class="download" href="audio/indicf5/tam-female/classroom.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-svara-classroom"><header class="card-head"><h4 id="title-svara-classroom">svara-TTS v1</h4><p class="model-id">kenpath/svara-tts-v1</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Female</span><span class="voice-gender">female</span><span class="voice-duration">4.10 s</span></div><audio controls preload="none" src="audio/svara/female/classroom.wav" aria-label="svara-TTS v1 Svara Female (female): Code-mixed classroom"></audio><a class="download" href="audio/svara/female/classroom.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Svara Male</span><span class="voice-gender">male</span><span class="voice-duration">5.63 s</span></div><audio controls preload="none" src="audio/svara/male/classroom.wav" aria-label="svara-TTS v1 Svara Male (male): Code-mixed classroom"></audio><a class="download" href="audio/svara/male/classroom.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_parler-classroom"><header class="card-head"><h4 id="title-indic_parler-classroom">Indic Parler-TTS</h4><p class="model-id">ai4bharat/indic-parler-tts</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Jaya</span><span class="voice-gender">female</span><span class="voice-duration">3.06 s</span></div><audio controls preload="none" src="audio/indic_parler/jaya/classroom.wav" aria-label="Indic Parler-TTS Jaya (female): Code-mixed classroom"></audio><a class="download" href="audio/indic_parler/jaya/classroom.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Karan</span><span class="voice-gender">male</span><span class="voice-duration">3.68 s</span></div><audio controls preload="none" src="audio/indic_parler/karan/classroom.wav" aria-label="Indic Parler-TTS Karan (male): Code-mixed classroom"></audio><a class="download" href="audio/indic_parler/karan/classroom.wav" download>Download WAV</a></li></ul></section><section class="engine-card" aria-labelledby="title-indic_speak-classroom"><header class="card-head"><h4 id="title-indic_speak-classroom">Indic-Speak</h4><p class="model-id">bodhan-ai/indic-speak (q5_k_m GGUF derivative)</p></header><ul class="voice-list"><li class="voice-row"><div class="voice-meta"><span class="voice-name">Anitha</span><span class="voice-gender">female</span><span class="voice-duration">4.35 s</span></div><audio controls preload="none" src="audio/indic_speak/anitha/classroom.wav" aria-label="Indic-Speak Anitha (female): Code-mixed classroom"></audio><a class="download" href="audio/indic_speak/anitha/classroom.wav" download>Download WAV</a></li><li class="voice-row"><div class="voice-meta"><span class="voice-name">Arun</span><span class="voice-gender">male</span><span class="voice-duration">4.10 s</span></div><audio controls preload="none" src="audio/indic_speak/arun/classroom.wav" aria-label="Indic-Speak Arun (male): Code-mixed classroom"></audio><a class="download" href="audio/indic_speak/arun/classroom.wav" download>Download WAV</a></li></ul></section></div></article>
+    </section>
+
+    <section id="method" class="method" aria-labelledby="method-heading">
+      <h2 id="method-heading">How the samples were made</h2>
+      <p>Each prompt is synthesized once per configured voice. All clips are
+        converted to 24 kHz mono 16-bit PCM WAV with no loudness normalization.
+        Edge TTS MP3s and remote Space outputs are resampled; the local
+        Indic-Speak run uses a q5_k_m GGUF with temperature 0.6, top-p 0.9 and
+        top-k 50 (seed defaults to 1234; see <code>metadata.json</code> for the
+        seed each clip used).</p>
+      <p>Remote Space generations are non-deterministic, so reruns can differ.
+        These are listening samples, not MOS or ASR benchmark results. See the
+        repository README and <code>metadata.json</code> for details and
+        licensing/attribution.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>Tamil TTS Comparison · generated 2026-12-19T13:43:45+00:00 · code MIT licensed.</p>
+      <p>Built with Indic-Speak from Bodhan AI / AI4Bharat. Audio outputs remain
+        subject to each model or service's terms.</p>
+      <p><a href="https://github.com/kishorek/tamil-tts-comparison">Source and sample files on GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
